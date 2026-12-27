@@ -14,10 +14,6 @@ outputs, not in place of them.
 | Audio out | 0 |
 | License | GPL-3.0 |
 
-> **Status:** working on the device.
-> The offline tests and the plug / unplug and pedalboard-swap checks are still
-> to do.
-
 ## Routing
 
 * An interface with **four or more outputs** carries both buses: AUX1 on

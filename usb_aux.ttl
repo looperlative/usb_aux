@@ -37,6 +37,8 @@
 
     doap:name "Looperlative USB Aux Out" ;
     doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
+    lv2:minorVersion 2 ;
+    lv2:microVersion 0 ;
     rdfs:comment "Sends two stereo buses, AUX1 and AUX2, to a class-compliant USB audio interface, alongside the main outputs rather than in place of them. On an interface with four or more outputs AUX1 plays on outputs 1-2 and AUX2 on 3-4. On a two-output interface it carries AUX1, and AUX2 goes to the next USB interface plugged in. The interface's clock is not the codec's, so the audio is continuously resampled to stay locked to it; the correction is a few hundred parts per million at most and is inaudible. Expect about 18 ms of extra latency on these outputs at the default setting, and about 13 ms at the minimum. Only one instance can run at a time. The plugin has no audio outputs; feed it from a split or a send." ;
 
     # No allocation, locking or I/O in run(). Everything that talks to ALSA
