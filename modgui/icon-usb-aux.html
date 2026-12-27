@@ -1,0 +1,78 @@
+<div class="mod-pedal mod-pedal-usb-aux{{{cns}}}">
+  <div mod-role="drag-handle" class="mod-drag-handle"></div>
+
+  <div class="mod-plugin-brand"><h1>{{brand}}</h1></div>
+  <div class="mod-plugin-name"><h1>{{label}}</h1></div>
+
+  <div class="mod-light on" mod-role="bypass-light"></div>
+
+  <!-- One lamp per bus, with a readout beside it, and a glitch count under
+       both. The status, drift and glitch ports they follow are output control
+       ports, whose only route to the face is javascript.js; it finds these by
+       mod-role and fills in the text. The text here is just what shows before
+       the first value arrives.
+
+       Latency is a CSS knob. mod-widget-rotation is what makes that possible:
+       with it set mod-ui skips the filmstrip sprite and applies a
+       transform: rotate() to the element instead.
+
+       There is no output-jack section. The pedal has no audio output ports, so
+       iterating them would emit nothing anyway - it is left out to make that a
+       statement rather than an accident.
+
+       NOTHING in this file may contain Mustache syntax outside a real tag, HTML
+       comments included. Mustache has no notion of a comment host-side: it
+       parses this whole file as a template, so a section tag written here as
+       prose opens a section that is never closed, Mustache.render() throws, and
+       the pedal silently cannot be dragged onto the board. That failure reaches
+       the server as nothing at all - no request, no log line. -->
+  <div class="ua-status">
+    <div class="ua-bus">
+      <span class="ua-lamp" mod-role="ua-aux1-lamp"></span>
+      <span class="ua-bus-label">AUX 1</span>
+      <span class="ua-readout" mod-role="ua-aux1-readout">no device</span>
+    </div>
+    <div class="ua-bus">
+      <span class="ua-lamp" mod-role="ua-aux2-lamp"></span>
+      <span class="ua-bus-label">AUX 2</span>
+      <span class="ua-readout" mod-role="ua-aux2-readout">no device</span>
+    </div>
+    <div class="ua-glitches" mod-role="ua-glitches">0 glitches</div>
+  </div>
+
+  <div class="mod-control-group clearfix">
+    {{#controls.0}}
+    <div class="mod-knob" title="{{comment}}">
+      <div
+        class="mod-knob-image"
+        mod-role="input-control-port"
+        mod-port-symbol="{{symbol}}"
+        mod-widget-rotation="270"
+      >
+        <div class="mod-knob-pointer"></div>
+      </div>
+      <span class="mod-knob-title">{{name}}</span>
+      <span
+        class="mod-knob-value"
+        mod-role="input-control-value"
+        mod-port-symbol="{{symbol}}"
+      ></span>
+    </div>
+    {{/controls.0}}
+  </div>
+
+  <div class="mod-footswitch" mod-role="bypass"></div>
+
+  <div class="mod-pedal-input">
+    {{#effect.ports.audio.input}}
+    <div
+      class="mod-input mod-input-disconnected"
+      title="{{name}}"
+      mod-role="input-audio-port"
+      mod-port-symbol="{{symbol}}"
+    >
+      <div class="mod-pedal-input-image"></div>
+    </div>
+    {{/effect.ports.audio.input}}
+  </div>
+</div>

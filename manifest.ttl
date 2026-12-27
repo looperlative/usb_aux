@@ -1,0 +1,12 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://looperlative.com/plugins/usb_aux>
+    a lv2:Plugin ;
+    lv2:binary <usb_aux.so> ;
+    rdfs:seeAlso <usb_aux.ttl> .
+
+<http://looperlative.com/plugins/usb_aux> rdfs:seeAlso <modgui.ttl> .

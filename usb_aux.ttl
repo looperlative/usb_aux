@@ -1,0 +1,149 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix mod:    <http://moddevices.com/ns/mod#> .
+
+# Control ports are indices 0-6 and audio 7-10.
+#
+# There are NO audio output ports. This is a sink: what goes in leaves through
+# a USB audio interface, not through the graph. It is fed from a split or a
+# send, never inserted in a chain.
+#
+# THE ENABLED PORT IS WHAT MAKES BYPASS CHEAP. mod-host looks the port up by
+# designation (effects.c, lilv_plugin_get_port_by_designation) and, when there
+# is one, drives it from the bypass switch and keeps calling run() instead of
+# skipping the plugin. The plugin pushes silence while disabled, so the USB
+# device keeps running and a bypass toggle costs no xrun and no resync. mod-ui
+# hides designated ports from the pedal face (modgui.js, shouldSkipPort), so it
+# never appears as a control.
+
+<http://looperlative.com/plugins/usb_aux>
+    a lv2:Plugin, lv2:UtilityPlugin ;
+    lv2:project [
+        a doap:Project ;
+        doap:name "Looperlative USB Aux Out LV2 Plugin" ;
+        doap:maintainer [
+            a foaf:Organization ;
+            foaf:name "Looperlative Audio Products" ;
+            foaf:homepage <http://looperlative.com/> ;
+        ] ;
+    ] ;
+
+    doap:name "Looperlative USB Aux Out" ;
+    doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
+    rdfs:comment "Sends two stereo buses, AUX1 and AUX2, to a class-compliant USB audio interface, alongside the main outputs rather than in place of them. On an interface with four or more outputs AUX1 plays on outputs 1-2 and AUX2 on 3-4. On a two-output interface it carries AUX1, and AUX2 goes to the next USB interface plugged in. The interface's clock is not the codec's, so the audio is continuously resampled to stay locked to it; the correction is a few hundred parts per million at most and is inaudible. Expect about 18 ms of extra latency on these outputs at the default setting, and about 13 ms at the minimum. Only one instance can run at a time. The plugin has no audio outputs; feed it from a split or a send." ;
+
+    # No allocation, locking or I/O in run(). Everything that talks to ALSA
+    # runs on threads of its own.
+    lv2:optionalFeature lv2:hardRTCapable ;
+
+    mod:brand "Looperlative" ;
+    mod:label "USB Aux Out" ;
+
+    lv2:port [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 0 ;
+        lv2:symbol "enabled" ;
+        lv2:name "Enabled" ;
+        lv2:designation lv2:enabled ;
+        lv2:default 1.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 1.0 ;
+        lv2:portProperty lv2:toggled ;
+        rdfs:comment "Driven by the bypass switch. While off, the plugin sends silence to the interface but keeps it running, so switching back on is instant and glitch-free." ;
+    ], [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 1 ;
+        lv2:symbol "latency_ms" ;
+        lv2:name "Latency" ;
+        lv2:default 10.0 ;
+        lv2:minimum 5.0 ;
+        lv2:maximum 100.0 ;
+        units:unit units:ms ;
+        lv2:portProperty lv2:integer ;
+        rdfs:comment "How much audio the resampler keeps in hand to absorb scheduling jitter, in milliseconds. The interface's own buffering, about 8 ms on a typical full-speed interface, comes on top of this. Lower is tighter but more likely to glitch on a busy pedalboard. Changing it briefly interrupts the USB outputs while the buffer refills." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 2 ;
+        lv2:symbol "aux1_status" ;
+        lv2:name "AUX1 Status" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 3.0 ;
+        lv2:portProperty lv2:integer, lv2:enumeration, lv2:connectionOptional ;
+        lv2:scalePoint [ rdfs:label "No device" ; rdf:value 0.0 ] ,
+                       [ rdfs:label "Running" ; rdf:value 1.0 ] ,
+                       [ rdfs:label "Failed" ; rdf:value 2.0 ] ,
+                       [ rdfs:label "Duplicate" ; rdf:value 3.0 ] ;
+        rdfs:comment "Whether AUX1 has an interface to play on. Duplicate means another USB Aux Out on the pedalboard already owns the interfaces and this one is doing nothing." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 3 ;
+        lv2:symbol "aux2_status" ;
+        lv2:name "AUX2 Status" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 3.0 ;
+        lv2:portProperty lv2:integer, lv2:enumeration, lv2:connectionOptional ;
+        lv2:scalePoint [ rdfs:label "No device" ; rdf:value 0.0 ] ,
+                       [ rdfs:label "Running" ; rdf:value 1.0 ] ,
+                       [ rdfs:label "Failed" ; rdf:value 2.0 ] ,
+                       [ rdfs:label "Duplicate" ; rdf:value 3.0 ] ;
+        rdfs:comment "Whether AUX2 has an interface to play on, with the same values as AUX1 Status." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 4 ;
+        lv2:symbol "aux1_ppm" ;
+        lv2:name "AUX1 Drift" ;
+        lv2:default 0.0 ;
+        lv2:minimum -1000.0 ;
+        lv2:maximum 1000.0 ;
+        lv2:portProperty lv2:integer, lv2:connectionOptional ;
+        rdfs:comment "The resampling correction currently applied to the interface carrying AUX1, in parts per million. It settles on the difference between that interface's crystal and the codec's within about twenty seconds. A value pinned at either end means the interface is not running at 48 kHz." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 5 ;
+        lv2:symbol "aux2_ppm" ;
+        lv2:name "AUX2 Drift" ;
+        lv2:default 0.0 ;
+        lv2:minimum -1000.0 ;
+        lv2:maximum 1000.0 ;
+        lv2:portProperty lv2:integer, lv2:connectionOptional ;
+        rdfs:comment "The same as AUX1 Drift, for the interface carrying AUX2. When one four-output interface carries both buses the two read the same." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 6 ;
+        lv2:symbol "glitches" ;
+        lv2:name "Glitches" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 1000000.0 ;
+        lv2:portProperty lv2:integer, lv2:connectionOptional ;
+        rdfs:comment "Running count of audible glitches on the USB outputs since the pedalboard loaded: dropped input, inserted silence and interface xruns. It should stay at zero." ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 7 ;
+        lv2:symbol "aux1_l" ;
+        lv2:name "AUX1 Left" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 8 ;
+        lv2:symbol "aux1_r" ;
+        lv2:name "AUX1 Right" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 9 ;
+        lv2:symbol "aux2_l" ;
+        lv2:name "AUX2 Left" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 10 ;
+        lv2:symbol "aux2_r" ;
+        lv2:name "AUX2 Right" ;
+    ] .

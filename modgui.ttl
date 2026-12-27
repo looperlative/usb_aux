@@ -1,0 +1,42 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+
+# lv2:index in a modgui:port block is a position in THIS list, 0-based, and has
+# nothing to do with the lv2:index in usb_aux.ttl: mod-ui sizes an array by the
+# number of modgui:port blocks and drops any index outside it
+# (utils_lilv.cpp, guiportscount). latency_ms is DSP index 1 and gui index 0.
+# The enabled port is not listed at all - it is the bypass switch, and mod-ui
+# skips designated ports anyway.
+
+<http://looperlative.com/plugins/usb_aux>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/icon-usb-aux.html> ;
+        modgui:stylesheet <modgui/stylesheet-usb-aux.css> ;
+        modgui:javascript <modgui/javascript.js> ;
+        modgui:screenshot <modgui/screenshot-usb-aux.png> ;
+        modgui:thumbnail <modgui/thumbnail-usb-aux.png> ;
+        modgui:brand "Looperlative" ;
+        modgui:label "USB Aux Out" ;
+
+        # The only route an output control port has to the browser: mod-ui
+        # reads this list, issues monitor_output to mod-host and forwards
+        # changes as port events, and javascript.js turns them into lamps and
+        # readouts. Each listed port costs websocket traffic to every open
+        # browser, so this is the face's ports and no more.
+        modgui:monitoredOutputs
+            [ lv2:symbol "aux1_status" ] ,
+            [ lv2:symbol "aux2_status" ] ,
+            [ lv2:symbol "aux1_ppm" ] ,
+            [ lv2:symbol "aux2_ppm" ] ,
+            [ lv2:symbol "glitches" ] ;
+
+        modgui:port [
+            lv2:index 0 ;
+            lv2:symbol "latency_ms" ;
+            lv2:name "Latency" ;
+        ] ;
+    ] .

@@ -1,0 +1,13 @@
+# Native build products
+*.o
+*.so
+usb_aux.lv2/
+
+# Cross build products and the shipped tarball. Not tracked: the tarball is a
+# small binary that changes on every rebuild, so it belongs on a release rather
+# than in the history. Rebuild it with ./build-mod.sh.
+build-mod/
+*.tar.gz
+
+# Offline DSP test binaries
+build-test/
