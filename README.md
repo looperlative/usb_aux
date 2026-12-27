@@ -124,6 +124,44 @@ computer you only need a C/C++ compiler and the LV2 and ALSA headers (`lv2-dev` 
 make
 ```
 
+### For 64-bit ARM Linux
+
+Ubuntu's own ARM cross-compiler works (tested on Ubuntu 24.04):
+
+```sh
+sudo apt install make gcc-aarch64-linux-gnu lv2-dev
+```
+
+This pedal also needs the ARM version of the ALSA library. Ubuntu keeps ARM
+packages on a separate server, so add it once (`noble` is Ubuntu 24.04):
+
+```sh
+sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+sudo dpkg --add-architecture arm64
+sudo tee /etc/apt/sources.list.d/arm64-ports.sources <<'END'
+Types: deb
+URIs: http://ports.ubuntu.com/ubuntu-ports/
+Suites: noble noble-updates noble-security
+Components: main universe
+Architectures: arm64
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+END
+sudo apt update
+sudo apt install libasound2-dev:arm64
+```
+
+Then build:
+
+```sh
+make clean
+make CC=aarch64-linux-gnu-gcc
+```
+
+This replaces any PC build in `usb_aux.lv2/`. Copy that directory to `~/.lv2/`
+on the ARM computer. Built on Ubuntu 24.04, the plugin needs glibc 2.34 or newer
+there. It has not been tried on a LoopPad; `build-mod.sh` is still the way to
+build for that.
+
 ## License
 
 Copyright (C) 2026 Robert Amstadt
