@@ -48,6 +48,7 @@ LOOPPAD_ROOT="${LOOPPAD_ROOT:-${HOME}/Sources/LoopPad_Jack2}"
 OUT="${LOOPPAD_ROOT}/Buildroot/build/output"
 SYSROOT="${OUT}/staging"
 CC="${OUT}/host/bin/aarch64-buildroot-linux-gnu-gcc"
+STRIP="${OUT}/host/bin/aarch64-buildroot-linux-gnu-strip"
 
 BUNDLE_NAME="usb_aux.lv2"
 SO_NAME="usb_aux.so"
@@ -96,7 +97,9 @@ mkdir -p "${BUNDLE}"
 echo "Compiling ${SO_NAME} for aarch64..."
 "${CC}" --sysroot="${SYSROOT}" ${CFLAGS} ${LDFLAGS} \
     -I"${SYSROOT}/usr/include" \
-    -o "${BUNDLE}/${SO_NAME}" ${SRC} -lm -lpthread -lasound
+    -o "${WORK}/${SO_NAME}" ${SRC} -lm -lpthread -lasound
+# The copy in ${WORK} keeps its symbols, for reading a crash report.
+"${STRIP}" --strip-unneeded -o "${BUNDLE}/${SO_NAME}" "${WORK}/${SO_NAME}"
 
 # --- assemble the bundle ---------------------------------------------------
 # modgui/ is copied wholesale: modgui.ttl points modgui:resourcesDirectory at it
@@ -127,6 +130,10 @@ printf '  %-24s %-11s %-7s %s\n' "${BUNDLE_NAME}" "${arch}" "${gui}" "${n_uris}"
 printf '%s\n' "${uris}" | sed 's/^/      /'
 
 [ "${arch}" = "ARM aarch64" ] || die "wrong architecture - is ${CC} the rootfs compiler?"
+# The compiler can leave the build machine's folder names in the .so.
+if LC_ALL=C grep -aqF -e "${HERE}/" -e "${LOOPPAD_ROOT}/" "${BUNDLE}/${SO_NAME}"; then
+    die "${SO_NAME} contains folder names of this computer"
+fi
 [ "${gui}" = yes ]            || die "bundle has no modgui - mod-ui would render generic sliders"
 [ "${n_uris}" -eq 1 ]         || die "expected 1 plugin URI in manifest.ttl, found ${n_uris}"
 
