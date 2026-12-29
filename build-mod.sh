@@ -11,7 +11,7 @@
 # S66modui export LV2_PATH="/usr/lib/lv2:/data/mod/lv2" - so a pedal can be added
 # or replaced without reflashing, and it survives an A/B upgrade.
 #
-# The tar is rooted the same way LoopPad_Jack2/plugins/build-plugins.sh roots its
+# The tar is rooted the same way LoopPad_Unified/plugins/build-plugins.sh roots its
 # deploy stream (entries are ./usb_aux.lv2/...), so the two are
 # interchangeable at the receiving end:
 #
@@ -43,8 +43,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-# Override if LoopPad_Jack2 lives elsewhere.
-LOOPPAD_ROOT="${LOOPPAD_ROOT:-${HOME}/Sources/LoopPad_Jack2}"
+# Override if LoopPad_Unified lives elsewhere.
+LOOPPAD_ROOT="${LOOPPAD_ROOT:-${HOME}/Sources/LoopPad_Unified}"
 OUT="${LOOPPAD_ROOT}/Buildroot/build/output"
 SYSROOT="${OUT}/staging"
 CC="${OUT}/host/bin/aarch64-buildroot-linux-gnu-gcc"

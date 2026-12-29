@@ -102,8 +102,8 @@ make images          # regenerate the modgui screenshot and thumbnail
 ./build-mod.sh --deploy root@HOST   # ...and install into /data/mod/lv2
 ```
 
-`build-mod.sh` uses the LoopPad_Jack2 rootfs toolchain
-(`LOOPPAD_ROOT`, default `~/Sources/LoopPad_Jack2`). Besides the gates the other
+`build-mod.sh` uses the LoopPad_Unified rootfs toolchain
+(`LOOPPAD_ROOT`, default `~/Sources/LoopPad_Unified`). Besides the gates the other
 pedals have, it fails the build if the `.so` needs any library outside libc,
 libm and `libasound.so.2`, or one the rootfs does not ship.
 
